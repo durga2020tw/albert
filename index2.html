@@ -1,0 +1,312 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+.G{font-family:'Nunito',sans-serif;padding:1.2rem 1rem;max-width:500px;margin:0 auto;}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;}
+.level-badge{font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;background:#EEEDFE;color:#3C3489;}
+.hp-bar-wrap{display:flex;align-items:center;gap:6px;}
+.hp-label{font-size:12px;color:#791F1F;font-weight:700;}
+.hp-bar{width:100px;height:10px;background:#F7C1C1;border-radius:6px;overflow:hidden;}
+.hp-fill{height:100%;background:#E24B4A;border-radius:6px;transition:width .4s;}
+.xp-bar-wrap{display:flex;align-items:center;gap:6px;}
+.xp-label{font-size:12px;color:#3B6D11;font-weight:700;}
+.xp-bar{width:80px;height:10px;background:#C0DD97;border-radius:6px;overflow:hidden;}
+.xp-fill{height:100%;background:#639922;border-radius:6px;transition:width .4s;}
+.arena{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.2rem;margin-bottom:1rem;min-height:180px;}
+.monster-row{display:flex;align-items:center;gap:14px;margin-bottom:1rem;}
+.monster-svg{flex-shrink:0;}
+.monster-speech{background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-lg);padding:10px 14px;font-size:13px;color:var(--color-text-primary);font-weight:700;flex:1;position:relative;}
+.monster-speech::before{content:'';position:absolute;left:-8px;top:50%;transform:translateY(-50%);border:4px solid transparent;border-right-color:var(--color-border-secondary);}
+.seq-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;margin:0.8rem 0;}
+.cell{width:48px;height:48px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:var(--color-text-primary);background:var(--color-background-primary);}
+.cell.blank{border:2px dashed #7F77DD;background:#EEEDFE;color:#7F77DD;}
+.arrow{font-size:14px;color:var(--color-text-tertiary);}
+.ans-input{width:52px;height:48px;border:2px dashed #7F77DD;border-radius:var(--border-radius-md);font-family:'Nunito',sans-serif;font-size:18px;font-weight:900;text-align:center;color:#3C3489;background:#EEEDFE;}
+.ans-input:focus{outline:none;border-color:#534AB7;background:#CECBF6;}
+.btn-row{display:flex;gap:8px;justify-content:center;margin-top:1rem;}
+.atk-btn{padding:10px 24px;border:none;border-radius:var(--border-radius-md);font-family:'Nunito',sans-serif;font-size:15px;font-weight:900;cursor:pointer;background:#534AB7;color:#EEEDFE;transition:all .15s;}
+.atk-btn:hover{background:#3C3489;}
+.atk-btn:active{transform:scale(0.96);}
+.atk-btn:disabled{background:#B4B2A9;color:#5F5E5A;cursor:default;}
+.skip-btn{padding:10px 18px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;cursor:pointer;background:var(--color-background-primary);color:var(--color-text-secondary);}
+.skip-btn:hover{background:var(--color-background-secondary);}
+.result-banner{text-align:center;padding:12px;border-radius:var(--border-radius-md);margin-top:10px;font-size:15px;font-weight:700;min-height:44px;}
+.result-banner.ok{background:#EAF3DE;color:#27500A;}
+.result-banner.no{background:#FCEBEB;color:#791F1F;}
+.stats-row{display:flex;gap:10px;margin-bottom:1rem;}
+.stat{flex:1;background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:8px 10px;text-align:center;}
+.stat-label{font-size:11px;color:var(--color-text-secondary);}
+.stat-val{font-size:20px;font-weight:900;color:var(--color-text-primary);}
+.boss-hp{width:100%;height:14px;background:#F7C1C1;border-radius:8px;overflow:hidden;margin:8px 0;}
+.boss-hp-fill{height:100%;background:#E24B4A;border-radius:8px;transition:width .5s;}
+.boss-label{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#791F1F;margin-bottom:2px;}
+.combo-badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:900;background:#FAEEDA;color:#633806;margin-left:8px;}
+.game-over{text-align:center;padding:2rem 1rem;}
+.game-over .go-title{font-size:28px;font-weight:900;color:var(--color-text-primary);margin-bottom:8px;}
+.game-over .go-sub{font-size:14px;color:var(--color-text-secondary);margin-bottom:1.5rem;}
+.restart-btn{padding:12px 32px;border:none;border-radius:var(--border-radius-md);font-family:'Nunito',sans-serif;font-size:16px;font-weight:900;cursor:pointer;background:#534AB7;color:#EEEDFE;}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}60%{transform:translateX(8px)}}
+@keyframes pop{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+</style>
+
+<div class="G" id="app">
+  <div class="topbar">
+    <div class="level-badge" id="level-badge">Lv.1 規律學徒</div>
+    <div class="hp-bar-wrap">
+      <div class="hp-label">HP</div>
+      <div class="hp-bar"><div class="hp-fill" id="hp-fill" style="width:100%"></div></div>
+      <div id="hp-val" style="font-size:12px;font-weight:700;color:#791F1F">5/5</div>
+    </div>
+    <div class="xp-bar-wrap">
+      <div class="xp-label">XP</div>
+      <div class="xp-bar"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+      <div id="xp-val" style="font-size:12px;font-weight:700;color:#3B6D11">0</div>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat"><div class="stat-label">擊敗怪物</div><div class="stat-val" id="s-killed">0</div></div>
+    <div class="stat"><div class="stat-label">連續答對</div><div class="stat-val" id="s-combo">0</div></div>
+    <div class="stat"><div class="stat-label">總分</div><div class="stat-val" id="s-score">0</div></div>
+  </div>
+
+  <div class="arena" id="arena">
+    <div class="boss-label"><span id="boss-name">小怪 — 等差數列</span><span id="boss-hp-text">HP 3/3</span></div>
+    <div class="boss-hp"><div class="boss-hp-fill" id="boss-hp-fill" style="width:100%"></div></div>
+    <div class="monster-row">
+      <svg class="monster-svg" id="monster-svg" width="64" height="64" viewBox="0 0 64 64"></svg>
+      <div class="monster-speech" id="monster-speech">找出規律填入答案，才能打敗我！</div>
+    </div>
+    <div class="seq-row" id="seq-row"></div>
+    <div class="btn-row">
+      <button class="atk-btn" id="atk-btn" onclick="attack()">攻擊！</button>
+      <button class="skip-btn" onclick="skipQ()">略過</button>
+    </div>
+    <div class="result-banner" id="result-banner"></div>
+  </div>
+</div>
+
+<script>
+const TYPES=[
+  {id:'arith',name:'等差',gen(){
+    let d=rnd(1,4)*(Math.random()<.35?-1:1),a=rnd(2,12);
+    let s=[];for(let i=0;i<6;i++)s.push(a+d*i);
+    return{seq:s,hint:'每次加減相同的數，公差='+(d>0?'+':'')+d};
+  }},
+  {id:'geo',name:'等比',gen(){
+    let r=[2,3][rnd(0,1)],a=rnd(1,3);
+    let s=[];for(let i=0;i<5;i++)s.push(a*Math.pow(r,i));
+    return{seq:s,hint:'每次乘以相同的數，公比=×'+r};
+  }},
+  {id:'sq',name:'平方',gen(){
+    let st=rnd(1,4);
+    let s=[];for(let i=st;i<st+5;i++)s.push(i*i);
+    return{seq:s,hint:'每項都是整數的平方！差值是3,5,7,9…'};
+  }},
+  {id:'fib',name:'費氏',gen(){
+    let a=rnd(1,3),b=rnd(2,4);
+    let s=[a,b];for(let i=0;i<4;i++)s.push(s[s.length-1]+s[s.length-2]);
+    return{seq:s,hint:'前兩項相加=下一項！'};
+  }},
+];
+
+const MONSTERS=[
+  {name:'小怪',hp:3,lv:1,color:'#9FE1CB',bodyColor:'#5DCAA5',eye:'#085041'},
+  {name:'森林怪',hp:4,lv:2,color:'#C0DD97',bodyColor:'#639922',eye:'#173404'},
+  {name:'火焰怪',hp:5,lv:3,color:'#F5C4B3',bodyColor:'#D85A30',eye:'#4A1B0C'},
+  {name:'魔王',hp:7,lv:4,color:'#CECBF6',bodyColor:'#7F77DD',eye:'#26215C'},
+];
+
+const LEVELS=['規律學徒','規律學者','規律達人','規律大師','規律傳說'];
+const XP_NEEDED=[10,20,35,50];
+
+let gs={hp:5,maxHp:5,xp:0,level:0,score:0,combo:0,killed:0,
+  monsterIdx:0,bossHp:0,bossMaxHp:0,
+  seq:[],blanks:[],inputs:[],typeHint:'',answered:false};
+
+function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+
+function drawMonster(svg,m,shake){
+  let c=m.bodyColor,e=m.eye,lv=m.lv;
+  let horns=lv>=3?`<polygon points="20,12 24,2 28,12" fill="${c}"/><polygon points="36,12 40,2 44,12" fill="${c}"/>`:
+            lv>=2?`<polygon points="22,14 26,4 30,14" fill="${c}"/>`:
+            `<circle cx="32" cy="8" r="5" fill="${c}"/>`;
+  let body=`<ellipse cx="32" cy="40" rx="20" ry="18" fill="${c}"/>`;
+  let face=`<circle cx="25" cy="36" r="4" fill="${e}"/><circle cx="39" cy="36" r="4" fill="${e}"/>
+    <circle cx="26" cy="35" r="1.5" fill="white"/><circle cx="40" cy="35" r="1.5" fill="white"/>`;
+  let mouth=lv>=3?`<path d="M24,46 Q32,42 40,46" stroke="${e}" stroke-width="2" fill="none"/>`:
+            `<path d="M24,46 Q32,50 40,46" stroke="${e}" stroke-width="2" fill="none"/>`;
+  let arms=`<ellipse cx="12" cy="40" rx="6" ry="10" fill="${c}"/><ellipse cx="52" cy="40" rx="6" ry="10" fill="${c}"/>`;
+  let legs=`<ellipse cx="24" cy="56" rx="7" ry="5" fill="${c}"/><ellipse cx="40" cy="56" rx="7" ry="5" fill="${c}"/>`;
+  svg.innerHTML=horns+body+arms+legs+face+mouth;
+  if(shake){svg.style.animation='shake .4s';setTimeout(()=>svg.style.animation='',500);}
+}
+
+function getMonster(){
+  let idx=Math.min(gs.monsterIdx,MONSTERS.length-1);
+  return MONSTERS[idx];
+}
+
+function newBoss(){
+  let m=getMonster();
+  gs.bossMaxHp=m.hp+Math.floor(gs.level/2);
+  gs.bossHp=gs.bossMaxHp;
+  updateBossHp();
+  document.getElementById('boss-name').textContent=`Lv${m.lv} ${m.name} — ${pickType().name}數列`;
+  drawMonster(document.getElementById('monster-svg'),m,false);
+  newQuestion();
+}
+
+function pickType(){return TYPES[rnd(0,TYPES.length-1)];}
+
+function newQuestion(){
+  gs.answered=false;
+  document.getElementById('result-banner').textContent='';
+  document.getElementById('result-banner').className='result-banner';
+  document.getElementById('atk-btn').disabled=false;
+  let t=pickType();
+  let {seq,hint}=t.gen();
+  gs.typeHint=hint;
+  let len=seq.length;
+  let bi=rnd(1,len-2);
+  gs.seq=seq;gs.blanks=[bi];gs.inputs=[];
+  document.getElementById('boss-name').textContent=`Lv${getMonster().lv} ${getMonster().name} — ${t.name}數列`;
+  renderSeq();
+}
+
+function renderSeq(){
+  let row=document.getElementById('seq-row');
+  row.innerHTML='';gs.inputs=[];
+  gs.seq.forEach((v,i)=>{
+    if(i>0){let a=document.createElement('div');a.className='arrow';a.textContent='→';row.appendChild(a);}
+    if(gs.blanks.includes(i)){
+      let inp=document.createElement('input');
+      inp.type='number';inp.className='ans-input';inp.placeholder='?';inp.dataset.idx=i;
+      inp.addEventListener('keydown',e=>{if(e.key==='Enter')attack();});
+      row.appendChild(inp);gs.inputs.push(inp);
+    } else {
+      let c=document.createElement('div');c.className='cell';c.textContent=v;row.appendChild(c);
+    }
+  });
+  setTimeout(()=>{if(gs.inputs[0])gs.inputs[0].focus();},50);
+}
+
+function attack(){
+  if(gs.answered)return;
+  let allRight=true;
+  gs.inputs.forEach(inp=>{
+    let val=parseInt(inp.value);
+    let correct=gs.seq[parseInt(inp.dataset.idx)];
+    if(isNaN(val)||val!==correct){allRight=false;inp.style.borderColor='#E24B4A';inp.style.background='#FCEBEB';inp.style.color='#791F1F';}
+    else{inp.style.borderColor='#1D9E75';inp.style.background='#EAF3DE';inp.style.color='#27500A';}
+  });
+  gs.answered=true;
+  document.getElementById('atk-btn').disabled=true;
+  let banner=document.getElementById('result-banner');
+  if(allRight){
+    gs.combo++;
+    let bonus=gs.combo>=3?2:1;
+    let gained=10*bonus+(gs.level*2);
+    gs.score+=gained;gs.xp+=gained;
+    gs.bossHp=Math.max(0,gs.bossHp-1);
+    updateBossHp();
+    let comboTxt=gs.combo>=3?` COMBO x${gs.combo}! +${gained}pts`:`+${gained}pts`;
+    banner.textContent='正確！' +comboTxt;
+    banner.className='result-banner ok';
+    document.getElementById('monster-speech').textContent='啊！被打到了！';
+    drawMonster(document.getElementById('monster-svg'),getMonster(),true);
+    updateStats();
+    if(gs.bossHp<=0){
+      setTimeout(bossDefeated,700);
+    } else {
+      setTimeout(newQuestion,1200);
+    }
+  } else {
+    gs.combo=0;
+    gs.hp--;
+    updateHp();
+    let ans=gs.blanks.map(i=>gs.seq[i]).join('、');
+    banner.textContent='答錯了！答案是 '+ans+'。提示：'+gs.typeHint;
+    banner.className='result-banner no';
+    document.getElementById('monster-speech').textContent='哈哈！你答錯了！';
+    updateStats();
+    if(gs.hp<=0){setTimeout(gameOver,900);}
+    else{setTimeout(newQuestion,2000);}
+  }
+  checkLevelUp();
+}
+
+function skipQ(){
+  gs.combo=0;
+  let ans=gs.blanks.map(i=>gs.seq[i]).join('、');
+  let banner=document.getElementById('result-banner');
+  banner.textContent='略過！答案是 '+ans+'。提示：'+gs.typeHint;
+  banner.className='result-banner no';
+  gs.answered=true;document.getElementById('atk-btn').disabled=true;
+  setTimeout(newQuestion,1800);
+}
+
+function bossDefeated(){
+  gs.killed++;gs.monsterIdx++;gs.combo=0;
+  let xpBonus=20*(gs.monsterIdx);
+  gs.xp+=xpBonus;gs.score+=xpBonus;
+  document.getElementById('monster-speech').textContent='我輸了…下次你沒這麼幸運！+'+xpBonus+'XP';
+  checkLevelUp();updateStats();
+  setTimeout(()=>{
+    if(gs.monsterIdx>=MONSTERS.length) gs.monsterIdx=MONSTERS.length-1;
+    newBoss();
+  },2000);
+}
+
+function updateHp(){
+  let pct=gs.hp/gs.maxHp*100;
+  document.getElementById('hp-fill').style.width=Math.max(0,pct)+'%';
+  document.getElementById('hp-val').textContent=Math.max(0,gs.hp)+'/'+gs.maxHp;
+}
+
+function updateBossHp(){
+  let pct=gs.bossHp/gs.bossMaxHp*100;
+  document.getElementById('boss-hp-fill').style.width=Math.max(0,pct)+'%';
+  document.getElementById('boss-hp-text').textContent='HP '+Math.max(0,gs.bossHp)+'/'+gs.bossMaxHp;
+}
+
+function updateStats(){
+  document.getElementById('s-killed').textContent=gs.killed;
+  document.getElementById('s-combo').textContent=gs.combo;
+  document.getElementById('s-score').textContent=gs.score;
+}
+
+function checkLevelUp(){
+  let needed=XP_NEEDED[Math.min(gs.level,XP_NEEDED.length-1)];
+  if(gs.xp>=needed && gs.level<LEVELS.length-1){
+    gs.level++;gs.xp=gs.xp-needed;
+    gs.hp=Math.min(gs.maxHp,gs.hp+2);
+    updateHp();
+    document.getElementById('level-badge').textContent='Lv.'+(gs.level+1)+' '+LEVELS[gs.level];
+    document.getElementById('xp-val').textContent=gs.xp;
+    document.getElementById('xp-fill').style.width=(gs.xp/XP_NEEDED[Math.min(gs.level,XP_NEEDED.length-1)]*100)+'%';
+    document.getElementById('monster-speech').textContent='等等！你升級了！Lv.'+(gs.level+1);
+  } else {
+    let n=XP_NEEDED[Math.min(gs.level,XP_NEEDED.length-1)];
+    document.getElementById('xp-val').textContent=gs.xp;
+    document.getElementById('xp-fill').style.width=(gs.xp/n*100)+'%';
+  }
+}
+
+function gameOver(){
+  let app=document.getElementById('app');
+  app.innerHTML=`<div class="game-over">
+    <div class="go-title">遊戲結束</div>
+    <div class="go-sub">你擊敗了 ${gs.killed} 隻怪物，獲得 ${gs.score} 分！</div>
+    <div class="stats-row" style="justify-content:center;gap:12px;margin-bottom:1.5rem;">
+      <div class="stat"><div class="stat-label">最高等級</div><div class="stat-val">Lv.${gs.level+1}</div></div>
+      <div class="stat"><div class="stat-label">擊敗怪物</div><div class="stat-val">${gs.killed}</div></div>
+      <div class="stat"><div class="stat-label">總分</div><div class="stat-val">${gs.score}</div></div>
+    </div>
+    <button class="restart-btn" onclick="location.reload()">再玩一次</button>
+  </div>`;
+}
+
+newBoss();
+</script>

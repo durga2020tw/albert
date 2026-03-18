@@ -1,0 +1,351 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+.app{font-family:'Noto Sans TC',sans-serif;padding:1.5rem 1rem;max-width:520px;margin:0 auto;}
+.title{font-size:22px;font-weight:700;color:var(--color-text-primary);margin-bottom:2px;}
+.sub{font-size:13px;color:var(--color-text-secondary);margin-bottom:1.2rem;}
+.tabs{display:flex;gap:8px;margin-bottom:1.2rem;}
+.tab{flex:1;padding:9px 4px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-family:'Noto Sans TC',sans-serif;font-size:13px;font-weight:500;cursor:pointer;background:var(--color-background-primary);color:var(--color-text-secondary);transition:all .15s;}
+.tab.active{background:var(--color-background-primary);border-color:#378ADD;color:#185FA5;border-width:1.5px;}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.4rem;margin-bottom:1rem;}
+.score-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem;}
+.sbox{text-align:center;background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:6px 16px;}
+.slabel{font-size:11px;color:var(--color-text-secondary);}
+.sval{font-size:20px;font-weight:700;color:var(--color-text-primary);}
+.stars{font-size:20px;letter-spacing:2px;}
+.section-title{font-size:13px;font-weight:500;color:var(--color-text-secondary);margin-bottom:10px;}
+.seq-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:1rem 0;justify-content:center;}
+.seq-cell{width:52px;height:52px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:var(--color-text-primary);background:var(--color-background-secondary);}
+.seq-cell.blank{border:2px dashed #378ADD;background:#E6F1FB;color:#185FA5;}
+.seq-cell.correct{border-color:#1D9E75;background:#E1F5EE;color:#085041;}
+.seq-cell.wrong{border-color:#A32D2D;background:#FCEBEB;color:#A32D2D;animation:shake .3s;}
+.ans-input{width:60px;height:44px;border:1.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-family:'Noto Sans TC',sans-serif;font-size:18px;font-weight:700;text-align:center;color:var(--color-text-primary);background:var(--color-background-primary);}
+.ans-input:focus{outline:none;border-color:#378ADD;}
+.rule-box{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 14px;font-size:13px;color:var(--color-text-secondary);margin-bottom:1rem;min-height:36px;}
+.rule-box span{font-weight:700;color:var(--color-text-primary);}
+.check-btn{padding:10px 28px;border:0.5px solid #378ADD;border-radius:var(--border-radius-md);font-family:'Noto Sans TC',sans-serif;font-size:14px;font-weight:500;cursor:pointer;background:var(--color-background-primary);color:#185FA5;transition:all .15s;margin-right:8px;}
+.check-btn:hover{background:#E6F1FB;}
+.next-btn{padding:10px 28px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-family:'Noto Sans TC',sans-serif;font-size:14px;font-weight:500;cursor:pointer;background:var(--color-background-secondary);color:var(--color-text-primary);transition:all .15s;}
+.next-btn:hover{background:var(--color-background-primary);}
+.feedback{font-size:14px;font-weight:500;min-height:22px;margin:10px 0 0;}
+.feedback.ok{color:#0F6E56;}
+.feedback.no{color:#993C1D;}
+.btn-row{display:flex;align-items:center;gap:8px;margin-top:1rem;flex-wrap:wrap;}
+.type-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.2rem;}
+.type-card{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:12px;cursor:pointer;background:var(--color-background-secondary);transition:all .15s;}
+.type-card:hover{border-color:#378ADD;}
+.type-card.sel{border-color:#378ADD;border-width:1.5px;background:#E6F1FB;}
+.type-card .tc-title{font-size:14px;font-weight:700;color:var(--color-text-primary);margin-bottom:4px;}
+.type-card .tc-desc{font-size:12px;color:var(--color-text-secondary);}
+.example-seq{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+.ex-cell{width:36px;height:36px;border-radius:6px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--color-text-primary);}
+.divider{border:none;border-top:0.5px solid var(--color-border-tertiary);margin:1rem 0;}
+.explain-row{display:flex;gap:8px;align-items:flex-start;margin-bottom:10px;}
+.explain-num{font-size:13px;font-weight:700;color:#185FA5;min-width:20px;}
+.explain-text{font-size:13px;color:var(--color-text-secondary);line-height:1.7;}
+.explain-text span{color:var(--color-text-primary);font-weight:500;}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+</style>
+
+<div class="app">
+  <div class="title">數列規律練習</div>
+  <div class="sub">小四數學｜找出規律，填入正確答案</div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('practice')">練習題</button>
+    <button class="tab" onclick="switchTab('learn')">規律種類</button>
+    <button class="tab" onclick="switchTab('challenge')">挑戰題</button>
+  </div>
+
+  <div id="sec-practice">
+    <div class="card">
+      <div class="score-row">
+        <div class="sbox"><div class="slabel">答對</div><div class="sval" id="p-correct">0</div></div>
+        <div class="stars" id="p-stars">☆☆☆</div>
+        <div class="sbox"><div class="slabel">題數</div><div class="sval" id="p-total">0</div></div>
+      </div>
+      <div class="section-title" id="p-type-label">等差數列</div>
+      <div class="seq-row" id="p-seq"></div>
+      <div class="rule-box" id="p-rule">找出規律，填入「？」的位置</div>
+      <div class="btn-row">
+        <button class="check-btn" onclick="checkPractice()">確認答案</button>
+        <button class="next-btn" onclick="nextPractice()">下一題</button>
+      </div>
+      <div class="feedback" id="p-fb"></div>
+    </div>
+  </div>
+
+  <div id="sec-learn" style="display:none">
+    <div class="card">
+      <div class="section-title">選擇規律類型來學習</div>
+      <div class="type-grid" id="learn-types"></div>
+      <hr class="divider">
+      <div id="learn-detail"></div>
+    </div>
+  </div>
+
+  <div id="sec-challenge" style="display:none">
+    <div class="card">
+      <div class="score-row">
+        <div class="sbox"><div class="slabel">答對</div><div class="sval" id="c-correct">0</div></div>
+        <div class="stars" id="c-stars">☆☆☆</div>
+        <div class="sbox"><div class="slabel">題數</div><div class="sval" id="c-total">0</div></div>
+      </div>
+      <div class="section-title" id="c-type-label"></div>
+      <div class="seq-row" id="c-seq"></div>
+      <div class="rule-box" id="c-rule">找出所有「？」的規律</div>
+      <div class="btn-row">
+        <button class="check-btn" onclick="checkChallenge()">確認答案</button>
+        <button class="next-btn" onclick="nextChallenge()">下一題</button>
+      </div>
+      <div class="feedback" id="c-fb"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const TYPES = [
+  {
+    id:'arith', title:'等差數列', desc:'每次加或減相同的數',
+    examples:[[2,5,8,11,14],[3,7,11,15,19],[20,16,12,8,4],[1,4,7,10,13]],
+    explains:[
+      {n:'1',t:'找「公差」：相鄰兩數相減，差都一樣'},
+      {n:'2',t:'例如 <span>2, 5, 8, 11</span>，每次加 <span>3</span>，公差 = 3'},
+      {n:'3',t:'往後延伸：上一個數 <span>+ 公差</span> = 下一個數'},
+    ],
+    gen(){
+      let d=this._rnd(1,5)*(Math.random()<.4?-1:1);
+      let a=this._rnd(1,15);
+      let seq=[];for(let i=0;i<6;i++)seq.push(a+d*i);
+      return {seq,rule:`公差 = ${d>0?'+':''}${d}`};
+    },
+    _rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+  },
+  {
+    id:'geo', title:'等比數列', desc:'每次乘以相同的數',
+    examples:[[2,4,8,16,32],[3,6,12,24,48],[1,3,9,27,81],[2,6,18,54]],
+    explains:[
+      {n:'1',t:'找「公比」：相鄰兩數相除，商都一樣'},
+      {n:'2',t:'例如 <span>2, 4, 8, 16</span>，每次乘以 <span>2</span>，公比 = 2'},
+      {n:'3',t:'往後延伸：上一個數 <span>× 公比</span> = 下一個數'},
+    ],
+    gen(){
+      let r=[2,3][Math.floor(Math.random()*2)];
+      let a=this._rnd(1,4);
+      let seq=[];for(let i=0;i<5;i++)seq.push(a*Math.pow(r,i));
+      return {seq,rule:`公比 = ×${r}`};
+    },
+    _rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+  },
+  {
+    id:'square', title:'平方數列', desc:'1², 2², 3², 4²…',
+    examples:[[1,4,9,16,25],[4,9,16,25,36]],
+    explains:[
+      {n:'1',t:'每一項都是某個整數的 <span>平方</span>'},
+      {n:'2',t:'1×1=1, 2×2=4, 3×3=9, 4×4=16…'},
+      {n:'3',t:'判斷：差值是 <span>3, 5, 7, 9…</span> 奇數遞增'},
+    ],
+    gen(){
+      let s=this._rnd(1,4);
+      let seq=[];for(let i=s;i<s+5;i++)seq.push(i*i);
+      return {seq,rule:`第n項 = (${s}+n-1)²`};
+    },
+    _rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+  },
+  {
+    id:'fib', title:'費氏數列', desc:'前兩項相加得下一項',
+    examples:[[1,1,2,3,5,8],[2,3,5,8,13,21]],
+    explains:[
+      {n:'1',t:'規律：<span>前兩項相加</span> = 下一項'},
+      {n:'2',t:'例如 <span>1, 1, 2, 3, 5, 8</span>：1+1=2，1+2=3，2+3=5…'},
+      {n:'3',t:'看到差值越來越大，且差值也是數列本身，就是費氏！'},
+    ],
+    gen(){
+      let a=this._rnd(1,3),b=this._rnd(1,3);
+      let seq=[a,b];for(let i=0;i<4;i++)seq.push(seq[seq.length-1]+seq[seq.length-2]);
+      return {seq,rule:`前兩項相加`};
+    },
+    _rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+  }
+];
+
+let pState={type:null,seq:[],blanks:[],inputs:[],correct:0,total:0};
+let cState={type:null,seq:[],blanks:[],inputs:[],correct:0,total:0};
+
+function switchTab(t){
+  ['practice','learn','challenge'].forEach(id=>{
+    document.getElementById('sec-'+id).style.display=id===t?'block':'none';
+  });
+  document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',['practice','learn','challenge'][i]===t));
+  if(t==='learn') buildLearn();
+}
+
+function updateStars(c,t,id){
+  if(!t){document.getElementById(id).textContent='☆☆☆';return;}
+  let p=c/t;
+  document.getElementById(id).textContent=p>=.8?'★★★':p>=.5?'★★☆':'★☆☆';
+}
+
+function genPractice(){
+  let type=TYPES[Math.floor(Math.random()*TYPES.length)];
+  let {seq,rule}=type.gen();
+  // pick 1 blank at position 3-5
+  let blankIdx=2+Math.floor(Math.random()*Math.min(3,seq.length-3));
+  pState={type,seq,blanks:[blankIdx],inputs:[],correct:pState.correct,total:pState.total};
+  document.getElementById('p-type-label').textContent=type.title;
+  document.getElementById('p-rule').innerHTML='找出規律，填入「？」的位置';
+  document.getElementById('p-fb').textContent='';
+  document.getElementById('p-fb').className='feedback';
+  renderSeq('p-seq',seq,[blankIdx],true);
+}
+
+function renderSeq(id, seq, blanks, editable){
+  let row=document.getElementById(id);
+  row.innerHTML='';
+  let inputRefs=[];
+  seq.forEach((v,i)=>{
+    if(i>0){
+      let arr=document.createElement('div');
+      arr.style.cssText='color:var(--color-text-tertiary);font-size:18px;';
+      arr.textContent='→';
+      row.appendChild(arr);
+    }
+    if(blanks.includes(i)){
+      if(editable){
+        let inp=document.createElement('input');
+        inp.type='number';inp.className='ans-input';inp.placeholder='？';
+        inp.dataset.idx=i;
+        row.appendChild(inp);
+        inputRefs.push(inp);
+      } else {
+        let cell=document.createElement('div');
+        cell.className='seq-cell blank';cell.textContent='？';
+        row.appendChild(cell);
+      }
+    } else {
+      let cell=document.createElement('div');
+      cell.className='seq-cell';cell.textContent=v;
+      row.appendChild(cell);
+    }
+  });
+  if(id==='p-seq') pState.inputs=inputRefs;
+  if(id==='c-seq') cState.inputs=inputRefs;
+}
+
+function checkPractice(){
+  let allRight=true;
+  pState.inputs.forEach(inp=>{
+    let idx=parseInt(inp.dataset.idx);
+    let val=parseInt(inp.value);
+    let correct=pState.seq[idx];
+    let cell=inp;
+    if(val===correct){
+      inp.style.borderColor='#1D9E75';inp.style.background='#E1F5EE';inp.style.color='#085041';
+    } else {
+      inp.style.borderColor='#A32D2D';inp.style.background='#FCEBEB';inp.style.color='#A32D2D';
+      allRight=false;
+    }
+  });
+  pState.total++;
+  let fb=document.getElementById('p-fb');
+  if(allRight){
+    pState.correct++;
+    fb.textContent='正確！'+pState.type.title+'，規律：'+pState.type.gen().rule.replace(/gen\(\).*/,'');
+    // Show rule
+    let {seq,rule}=pState.type.gen();
+    fb.textContent='答對了！'+pState.type.title+'，'+rule;
+    fb.className='feedback ok';
+  } else {
+    let ans=pState.blanks.map(i=>pState.seq[i]).join('、');
+    fb.textContent='再想想！答案是 '+ans;
+    fb.className='feedback no';
+  }
+  document.getElementById('p-correct').textContent=pState.correct;
+  document.getElementById('p-total').textContent=pState.total;
+  updateStars(pState.correct,pState.total,'p-stars');
+  pState.inputs.forEach(i=>i.disabled=true);
+}
+
+function nextPractice(){genPractice();}
+
+function buildLearn(){
+  let grid=document.getElementById('learn-types');
+  grid.innerHTML='';
+  TYPES.forEach((t,i)=>{
+    let div=document.createElement('div');
+    div.className='type-card'+(i===0?' sel':'');
+    let ex=t.examples[0].slice(0,5);
+    div.innerHTML=`<div class="tc-title">${t.title}</div><div class="tc-desc">${t.desc}</div><div class="example-seq">${ex.map(n=>'<div class="ex-cell">'+n+'</div>').join('')}</div>`;
+    div.onclick=()=>{
+      document.querySelectorAll('.type-card').forEach(c=>c.classList.remove('sel'));
+      div.classList.add('sel');
+      showLearnDetail(t);
+    };
+    grid.appendChild(div);
+  });
+  showLearnDetail(TYPES[0]);
+}
+
+function showLearnDetail(t){
+  let ex=t.examples[0];
+  let d=document.getElementById('learn-detail');
+  d.innerHTML=`<div style="font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:8px">${t.title} 怎麼判斷？</div>`+
+    t.explains.map(e=>`<div class="explain-row"><div class="explain-num">${e.n}.</div><div class="explain-text">${e.t}</div></div>`).join('')+
+    `<hr class="divider"><div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:8px">例題</div>`+
+    t.examples.slice(0,2).map(ex=>{
+      let cells=ex.map(n=>'<div class="ex-cell">'+n+'</div>').join('');
+      return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${cells}</div>`;
+    }).join('');
+}
+
+function genChallenge(){
+  let type=TYPES[Math.floor(Math.random()*TYPES.length)];
+  let {seq,rule}=type.gen();
+  // 2 blanks
+  let b1=1+Math.floor(Math.random()*2);
+  let b2=b1+2+Math.floor(Math.random()*2);
+  if(b2>=seq.length) b2=seq.length-1;
+  let blanks=[b1,b2];
+  cState={type,seq,blanks,inputs:[],correct:cState.correct,total:cState.total};
+  document.getElementById('c-type-label').textContent='挑戰：找出兩個空格的值';
+  document.getElementById('c-rule').innerHTML='找出規律，填入所有「？」';
+  document.getElementById('c-fb').textContent='';
+  document.getElementById('c-fb').className='feedback';
+  renderSeq('c-seq',seq,blanks,true);
+}
+
+function checkChallenge(){
+  let allRight=true;
+  cState.inputs.forEach(inp=>{
+    let idx=parseInt(inp.dataset.idx);
+    let val=parseInt(inp.value);
+    let correct=cState.seq[idx];
+    if(val===correct){
+      inp.style.borderColor='#1D9E75';inp.style.background='#E1F5EE';inp.style.color='#085041';
+    } else {
+      inp.style.borderColor='#A32D2D';inp.style.background='#FCEBEB';inp.style.color='#A32D2D';
+      allRight=false;
+    }
+  });
+  cState.total++;
+  let fb=document.getElementById('c-fb');
+  if(allRight){
+    cState.correct++;
+    fb.textContent='全部答對！太厲害了！';
+    fb.className='feedback ok';
+  } else {
+    let ans=cState.blanks.map(i=>cState.seq[i]).join(' 和 ');
+    fb.textContent='答案是 '+ans+'，再加油！';
+    fb.className='feedback no';
+  }
+  document.getElementById('c-correct').textContent=cState.correct;
+  document.getElementById('c-total').textContent=cState.total;
+  updateStars(cState.correct,cState.total,'c-stars');
+  cState.inputs.forEach(i=>i.disabled=true);
+}
+
+function nextChallenge(){genChallenge();}
+
+genPractice();
+genChallenge();
+</script>
